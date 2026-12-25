@@ -1,0 +1,36 @@
+name: order-flow
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: merchant
+      POSTGRES_DB: orderflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U merchant -d orderflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - shop-data:/var/lib/postgresql/data
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      BIND_ADDRESS: 0.0.0.0
+      DB_USER: merchant
+      DB_URL: jdbc:postgresql://db:5432/orderflow
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DEMO_ENABLED: ${DEMO_ENABLED:-false}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_HASH: ${ADMIN_HASH:-}
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5283}:80"
+volumes:
+  shop-data:

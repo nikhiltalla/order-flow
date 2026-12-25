@@ -1,0 +1,11 @@
+.env
+.DS_Store
+**/node_modules/
+**/target/
+**/dist/
+**/test-results/
+**/playwright-report/
+*.log
+.idea/
+.vscode/
+.local/
